@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friends Forever - Anish Kumar</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:white;
+ text-align:center;
+ background:linear-gradient(135deg,#101329,#263b65,#111827);
+ min-height:100vh;
+}
+.container{
+ max-width:650px;
+ margin:auto;
+ padding:25px 15px 45px;
+}
+h1,h2{color:#ffd166}
+.card{
+ background:#ffffff13;
+ border:1px solid #ffffff35;
+ border-radius:20px;
+ padding:25px;
+ margin:20px 0;
+ box-shadow:0 8px 25px #0005;
+}
+input{
+ display:block;
+ width:100%;
+ padding:14px;
+ margin:13px 0;
+ border:0;
+ border-radius:10px;
+ font-size:16px;
+ background:white;
+ color:#222;
+}
+button{
+ background:#ffc45c;
+ color:#222;
+ border:0;
+ padding:14px 25px;
+ border-radius:12px;
+ font-weight:bold;
+ font-size:16px;
+ cursor:pointer;
+ margin:8px;
+}
+button:hover{background:#ffdf8a}
+.hidden{display:none!important}
+.error{color:#ff9999}
+.profile{
+ width:175px;
+ height:175px;
+ border-radius:50%;
+ border:5px solid #ffd166;
+ object-fit:cover;
+ background:#ffffff20;
+ margin:15px auto;
+}
+.gallery{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+ margin-top:20px;
+}
+.item{
+ background:#ffffff17;
+ padding:10px;
+ border-radius:15px;
+}
+.item img,.item video{
+ width:100%;
+ border-radius:10px;
+}
+.item button{width:100%;margin:8px 0 0}
+.viewer{
+ position:fixed;
+ inset:0;
+ z-index:20;
+ background:#080b18f5;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+}
+.viewer img,.viewer video{
+ max-width:100%;
+ max-height:70vh;
+ border-radius:12px;
+}
+.small{color:#ddd;font-size:13px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>❤️ Friends Forever ❤️</h1>
+<p>Our Friendship • Our Memories</p>
+
+<!-- PAGE 1: ACCOUNT DETAILS -->
+
+<div class="card" id="accountPage">
+<h2>Create Your Account</h2>
+
+<input id="name" placeholder="1. Enter Your Name">
+<input id="mobile" type="tel" maxlength="10"
+placeholder="2. Enter Mobile Number">
+<input id="dob" type="date">
+<input id="gmail" type="email"
+placeholder="4. Enter Gmail ID">
+
+<button onclick="submitAccount()">SUBMIT ➜</button>
+<p id="accountError" class="error"></p>
+</div>
+
+<!-- PAGE 2: PASSWORD -->
+
+<div class="card hidden" id="passwordPage">
+<h2>Welcome Back ❤️</h2>
+<p>Enter Your Friends Password</p>
+
+<input id="pass" type="password"
+placeholder="Enter Password">
+
+<button onclick="checkPassword()">LOGIN ❤️</button>
+<p id="passError" class="error"></p>
+</div>
+
+<!-- PAGE 3: WELCOME -->
+
+<div class="card hidden" id="welcomePage">
+
+<h1>Welcome To Our World ❤️</h1>
+<h2>Your Anish Kumar</h2>
+
+<img id="profilePhoto" class="profile"
+src="photos/anish.png"
+alt="Anish Kumar">
+
+<p class="small">This Is My Personal Photo ❤️</p>
+
+<p>Welcome to our beautiful friendship world!</p>
+<p>Friends Forever, Never Apart ❤️</p>
+
+<button onclick="nextPage()">NEXT ➜</button>
+
+</div>
+
+<!-- PAGE 4: PHOTO AND VIDEO GALLERY -->
+
+<div id="galleryPage" class="hidden">
+
+<h1>Our Beautiful Memories ❤️</h1>
+
+<h2>📸 Our Friends Photos</h2>
+<div class="gallery" id="photos"></div>
+
+<h2 style="margin-top:40px">🎬 Our Friends Videos</h2>
+<div class="gallery" id="videos"></div>
+
+<br>
+<button onclick="backWelcome()">BACK</button>
+
+<h2>❤️ Friends Forever ❤️</h2>
+<p>Made With Love By Anish Kumar</p>
+
+</div>
+
+<!-- FULL SCREEN VIEWER -->
+
+<div id="viewer" class="viewer hidden">
+<h2 id="viewerTitle">Our Memory</h2>
+<div id="viewerContent"></div>
+<button onclick="closeViewer()">CLOSE ✕</button>
+</div>
+
+</div>
+
+<script>
+
+// YOUR PASSWORD
+const MY_PASSWORD = "ourfriends771";
+
+// PAGE 1: SUBMIT ACCOUNT DETAILS
+
+function submitAccount(){
+
+ const name=document.getElementById("name").value.trim();
+ const mobile=document.getElementById("mobile").value.trim();
+ const dob=document.getElementById("dob").value;
+ const gmail=document.getElementById("gmail").value.trim();
+
+ const error=document.getElementById("accountError");
+
+ if(!name || !mobile || !dob || !gmail){
+   error.innerText="Please fill all four details!";
+   return;
+ }
+
+ if(!/^[0-9]{10}$/.test(mobile)){
+   error.innerText="Enter valid 10 digit mobile number!";
+   return;
+ }
+
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail)){
+   error.innerText="Enter valid Gmail ID!";
+   return;
+ }
+
+ document.getElementById("accountPage").classList.add("hidden");
+ document.getElementById("passwordPage").classList.remove("hidden");
+
+}
+
+// PAGE 2: PASSWORD CHECK
+
+function checkPassword(){
+
+ const password=document.getElementById("pass").value;
+
+ if(password !== MY_PASSWORD){
+   document.getElementById("passError").innerText=
+   "Wrong Password! Please try again.";
+   return;
+ }
+
+ document.getElementById("passwordPage").classList.add("hidden");
+ document.getElementById("welcomePage").classList.remove("hidden");
+
+}
+
+// PAGE 3: UPLOAD YOUR PHOTO
+
+let uploadedPhotoURL=null;
+
+
+// PAGE 4: OPEN GALLERY
+
+function nextPage(){
+
+ document.getElementById("welcomePage").classList.add("hidden");
+ document.getElementById("galleryPage").classList.remove("hidden");
+
+ showPhotos();
+ showVideos();
+
+}
+
+// SHOW 8 PHOTOS
+
+function showPhotos(){
+
+ const box=document.getElementById("photos");
+ box.innerHTML="";
+
+ for(let i=1;i<=8;i++){
+
+   const item=document.createElement("div");
+   item.className="item";
+
+   const img=document.createElement("img");
+   img.src="photos/friend"+i+".jpeg";
+   img.alt="Friend "+i;
+
+   const btn=document.createElement("button");
+   btn.innerText="View Photo "+i;
+   btn.onclick=()=>openViewer(img.src,"photo");
+
+   item.appendChild(img);
+   item.appendChild(btn);
+   box.appendChild(item);
+
+ }
+
+}
+
+// SHOW 7 VIDEOS
+
+function showVideos(){
+
+ const box=document.getElementById("videos");
+ box.innerHTML="";
+
+ for(let i=1;i<=7;i++){
+
+   const item=document.createElement("div");
+   item.className="item";
+
+   const video=document.createElement("video");
+   video.src="videos/video"+i+".mp4";
+   video.controls=true;
+   video.preload="metadata";
+
+   const btn=document.createElement("button");
+   btn.innerText="Watch Video "+i;
+   btn.onclick=()=>openViewer(video.src,"video");
+
+   item.appendChild(video);
+   item.appendChild(btn);
+   box.appendChild(item);
+
+ }
+
+}
+
+// OPEN PHOTO OR VIDEO
+
+function openViewer(src,type){
+
+ const box=document.getElementById("viewerContent");
+ box.innerHTML="";
+
+ if(type==="photo"){
+
+   const img=document.createElement("img");
+   img.src=src;
+   box.appendChild(img);
+
+   document.getElementById("viewerTitle").innerText="Our Photo ❤️";
+
+ }else{
+
+   const video=document.createElement("video");
+   video.src=src;
+   video.controls=true;
+   video.autoplay=true;
+   box.appendChild(video);
+
+   document.getElementById("viewerTitle").innerText="Our Video 🎬";
+
+ }
+
+ document.getElementById("viewer").classList.remove("hidden");
+
+}
+
+// CLOSE VIEWER
+
+function closeViewer(){
+
+ const box=document.getElementById("viewerContent");
+ const video=box.querySelector("video");
+
+ if(video) video.pause();
+
+ box.innerHTML="";
+ document.getElementById("viewer").classList.add("hidden");
+
+}
+
+// BACK TO WELCOME
+
+function backWelcome(){
+
+ document.getElementById("galleryPage").classList.add("hidden");
+ document.getElementById("welcomePage").classList.remove("hidden");
+
+}
+
+</script>
+</body>
+</html>
